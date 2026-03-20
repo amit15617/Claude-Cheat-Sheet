@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Claude Code — Complete Workflow Cheat Sheet</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600;700&family=Space+Grotesk:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0b0f;
+    --surface: #111318;
+    --card: #161920;
+    --border: #1e2330;
+    --accent: #e8632a;
+    --accent2: #f5a623;
+    --accent3: #4ade80;
+    --accent4: #60a5fa;
+    --accent5: #c084fc;
+    --text: #e8eaf0;
+    --muted: #6b7280;
+    --code-bg: #0d1117;
+    --glow: rgba(232, 99, 42, 0.15);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Space Grotesk', sans-serif;
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(232,99,42,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(232,99,42,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+    animation: gridPulse 8s ease-in-out infinite;
+  }
+
+  @keyframes gridPulse {
+    0%, 100% { opacity: 0.5; }
+    50% { opacity: 1; }
+  }
+
+  .wrapper {
+    position: relative;
+    z-index: 1;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 40px 24px 80px;
+  }
+
+  .hero {
+    text-align: center;
+    margin-bottom: 56px;
+    animation: heroIn 0.8s cubic-bezier(.16,1,.3,1) both;
+  }
+
+  @keyframes heroIn {
+    from { opacity: 0; transform: translateY(-32px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .hero-tag {
+    display: inline-block;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    color: #000;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    padding: 5px 14px;
+    border-radius: 20px;
+    margin-bottom: 20px;
+  }
+
+  .hero h1 {
+    font-size: clamp(2.2rem, 6vw, 4.2rem);
+    font-weight: 800;
+    letter-spacing: -1.5px;
+    line-height: 1.05;
+    margin-bottom: 16px;
+  }
+
+  .hero h1 .brand {
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 50%, var(--accent5) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero-sub {
+    color: var(--muted);
+    font-size: 1rem;
+    max-width: 600px;
+    margin: 0 auto;
+    line-height: 1.6;
+  }
+
+  .hero-sub strong { color: var(--accent3); }
+
+  .install-strip {
+    background: linear-gradient(135deg, #0f1117 0%, #161920 100%);
+    border: 1px solid var(--border);
+    border-top: 2px solid var(--accent);
+    border-radius: 16px;
+    padding: 24px 32px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 40px;
+    animation: fadeUp 0.6s 0.1s both;
+    flex-wrap: wrap;
+  }
+
+  .install-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--accent);
+    white-space: nowrap;
+  }
+
+  .install-divider { width: 1px; height: 32px; background: var(--border); }
+
+  .install-cmd {
+    flex: 1;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.85rem;
+    color: var(--accent3);
+    background: var(--code-bg);
+    padding: 10px 18px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    white-space: nowrap;
+    overflow-x: auto;
+  }
+
+  .install-cmd span { color: var(--muted); }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 16px;
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+    animation: fadeUp 0.6s both;
+  }
+
+  .card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(232,99,42,0.4);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5), 0 0 40px var(--glow);
+  }
+
+  .col-4  { grid-column: span 4; }
+  .col-6  { grid-column: span 6; }
+  .col-8  { grid-column: span 8; }
+  .col-12 { grid-column: span 12; }
+  .col-3  { grid-column: span 3; }
+
+  @media (max-width: 960px) {
+    .col-4, .col-3 { grid-column: span 6; }
+    .col-8 { grid-column: span 12; }
+  }
+  @media (max-width: 640px) {
+    .col-4, .col-3, .col-6 { grid-column: span 12; }
+  }
+
+  .d1 { animation-delay: 0.05s; }
+  .d2 { animation-delay: 0.10s; }
+  .d3 { animation-delay: 0.15s; }
+  .d4 { animation-delay: 0.20s; }
+  .d5 { animation-delay: 0.25s; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+
+  .card-icon {
+    width: 34px; height: 34px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; flex-shrink: 0;
+  }
+
+  .icon-orange  { background: rgba(232,99,42,0.15);  }
+  .icon-green   { background: rgba(74,222,128,0.12); }
+  .icon-blue    { background: rgba(96,165,250,0.12); }
+  .icon-purple  { background: rgba(192,132,252,0.12); }
+  .icon-yellow  { background: rgba(245,166,35,0.12); }
+  .icon-pink    { background: rgba(251,113,133,0.12); }
+  .icon-cyan    { background: rgba(34,211,238,0.12); }
+
+  .card-title {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .card-accent-bar {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    border-radius: 16px 16px 0 0;
+  }
+
+  .cmd-list { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+
+  .cmd-item {
+    display: flex; align-items: baseline; gap: 10px;
+    padding: 7px 12px;
+    background: var(--code-bg);
+    border-radius: 8px;
+    border: 1px solid transparent;
+    transition: border-color 0.2s, background 0.2s;
+  }
+
+  .cmd-item:hover { border-color: var(--border); background: #0f1318; }
+
+  .cmd-code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--accent3);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .cmd-code .cmd-prefix { color: var(--accent); }
+  .cmd-code .cmd-flag   { color: var(--accent4); }
+  .cmd-code .cmd-arg    { color: var(--accent2); }
+  .cmd-code .cmd-slash  { color: var(--accent5); }
+
+  .cmd-desc { font-size: 0.72rem; color: var(--muted); line-height: 1.4; }
+
+  .pill-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 6px 12px; border-radius: 100px;
+    font-size: 0.72rem; font-weight: 600; border: 1px solid;
+    white-space: nowrap;
+    transition: transform 0.2s, box-shadow 0.2s;
+    cursor: default;
+  }
+
+  .pill:hover { transform: scale(1.05); box-shadow: 0 4px 16px rgba(0,0,0,0.4); }
+
+  .pill-key { font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; opacity: 0.8; }
+
+  .pill-o  { color: var(--accent);  border-color: rgba(232,99,42,0.3);  background: rgba(232,99,42,0.08);  }
+  .pill-g  { color: var(--accent3); border-color: rgba(74,222,128,0.3); background: rgba(74,222,128,0.08); }
+  .pill-b  { color: var(--accent4); border-color: rgba(96,165,250,0.3); background: rgba(96,165,250,0.08); }
+  .pill-p  { color: var(--accent5); border-color: rgba(192,132,252,0.3);background: rgba(192,132,252,0.08);}
+  .pill-y  { color: var(--accent2); border-color: rgba(245,166,35,0.3); background: rgba(245,166,35,0.08); }
+
+  .flow-steps { display: flex; flex-direction: column; gap: 10px; }
+
+  .flow-step {
+    display: flex; align-items: flex-start; gap: 14px;
+    padding: 12px 14px;
+    background: var(--code-bg);
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    transition: border-color 0.2s;
+  }
+
+  .flow-step:hover { border-color: rgba(232,99,42,0.3); }
+
+  .flow-num {
+    width: 24px; height: 24px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #000; font-size: 0.65rem; font-weight: 800;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; margin-top: 1px;
+  }
+
+  .flow-title { font-size: 0.78rem; font-weight: 700; color: var(--text); margin-bottom: 2px; }
+  .flow-sub   { font-family: 'JetBrains Mono', monospace; font-size: 0.68rem; color: var(--accent3); }
+
+  .meter-rows { display: flex; flex-direction: column; gap: 10px; }
+  .meter-row  { display: flex; flex-direction: column; gap: 5px; }
+
+  .meter-label { display: flex; justify-content: space-between; font-size: 0.7rem; }
+  .meter-label .ml { font-weight: 600; color: var(--text); }
+  .meter-label .mr { color: var(--muted); font-family: 'JetBrains Mono', monospace; font-size: 0.65rem; }
+
+  .meter-bar { height: 6px; background: var(--border); border-radius: 100px; overflow: hidden; }
+
+  .meter-fill {
+    height: 100%; border-radius: 100px;
+    animation: fillIn 1.2s cubic-bezier(.16,1,.3,1) both;
+  }
+
+  @keyframes fillIn { from { width: 0%; } }
+
+  .fill-green  { background: linear-gradient(90deg, #4ade80, #22c55e); }
+  .fill-yellow { background: linear-gradient(90deg, #fbbf24, #f59e0b); }
+  .fill-orange { background: linear-gradient(90deg, var(--accent), var(--accent2)); }
+  .fill-red    { background: linear-gradient(90deg, #f87171, #ef4444); }
+
+  .tree { font-family: 'JetBrains Mono', monospace; font-size: 0.73rem; line-height: 1.9; color: var(--muted); }
+  .tree .t-dir  { color: var(--accent4); font-weight: 600; }
+  .tree .t-file { color: var(--accent3); }
+  .tree .t-note { color: var(--muted); font-size: 0.65rem; }
+  .tree .t-imp  { color: var(--accent); font-weight: 700; }
+
+  .shortcut-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+
+  .sc-item { display: flex; align-items: center; gap: 8px; padding: 7px 10px; background: var(--code-bg); border-radius: 8px; }
+
+  .sc-key {
+    font-family: 'JetBrains Mono', monospace; font-size: 0.65rem;
+    background: var(--surface); border: 1px solid var(--border);
+    padding: 2px 7px; border-radius: 5px; color: var(--accent2);
+    white-space: nowrap; flex-shrink: 0;
+  }
+
+  .sc-desc { font-size: 0.68rem; color: var(--muted); line-height: 1.3; }
+
+  .tip-box {
+    display: flex; gap: 12px;
+    padding: 14px 16px;
+    background: rgba(74,222,128,0.06);
+    border: 1px solid rgba(74,222,128,0.2);
+    border-radius: 10px;
+    margin-top: 12px;
+  }
+
+  .tip-box .tip-icon { font-size: 18px; flex-shrink: 0; }
+  .tip-box .tip-text { font-size: 0.72rem; color: var(--accent3); line-height: 1.5; }
+  .tip-box .tip-text strong { color: #4ade80; }
+
+  .section-title {
+    grid-column: span 12;
+    display: flex; align-items: center; gap: 16px;
+    margin: 8px 0 4px;
+    animation: fadeUp 0.5s both;
+  }
+
+  .section-title span {
+    font-size: 0.65rem; font-weight: 800;
+    letter-spacing: 3px; text-transform: uppercase;
+    color: var(--muted); white-space: nowrap;
+  }
+
+  .section-line { flex: 1; height: 1px; background: var(--border); }
+
+  .pipe-block { background: var(--code-bg); border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; margin-bottom: 8px; }
+  .pipe-block:last-child { margin-bottom: 0; }
+  .pipe-label { font-size: 0.62rem; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+  .pipe-code  { font-family: 'JetBrains Mono', monospace; font-size: 0.73rem; color: var(--accent3); line-height: 1.7; }
+  .pipe-code .p-cmd  { color: var(--accent4); }
+  .pipe-code .p-pipe { color: var(--accent); }
+  .pipe-code .p-arg  { color: var(--accent2); }
+  .pipe-code .p-flag { color: var(--accent5); }
+
+  .footer {
+    text-align: center;
+    margin-top: 56px;
+    padding-top: 32px;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 0.75rem;
+    animation: fadeUp 0.5s 0.5s both;
+  }
+
+  .footer strong { color: var(--accent); }
+
+  .blink {
+    display: inline-block; width: 2px; height: 0.85em;
+    background: var(--accent); margin-left: 2px;
+    vertical-align: middle;
+    animation: blink 1s step-end infinite;
+  }
+
+  @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+
+  .big-stat {
+    font-size: 2.8rem; font-weight: 800; letter-spacing: -2px; line-height: 1;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  }
+
+  .stat-label { font-size: 0.7rem; color: var(--muted); margin-top: 4px; text-transform: uppercase; letter-spacing: 1px; }
+  .stat-row   { display: flex; gap: 24px; margin-top: 16px; flex-wrap: wrap; }
+  .stat-item  { display: flex; flex-direction: column; }
+
+  .mcp-item {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 8px 12px; background: var(--code-bg); border-radius: 8px;
+    margin-bottom: 6px; border: 1px solid var(--border); transition: border-color 0.2s;
+  }
+
+  .mcp-item:hover { border-color: rgba(192,132,252,0.4); }
+  .mcp-name { font-family: 'JetBrains Mono', monospace; font-size: 0.72rem; color: var(--accent5); font-weight: 600; }
+  .mcp-desc { font-size: 0.68rem; color: var(--muted); }
+
+  .tag { font-size: 0.58rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; padding: 2px 8px; border-radius: 4px; }
+  .tag-new  { background: rgba(74,222,128,0.15); color: var(--accent3); }
+  .tag-core { background: rgba(96,165,250,0.12); color: var(--accent4); }
+</style>
+</head>
+<body>
+<div class="wrapper">
+
+  <header class="hero">
+    <div class="hero-tag">✦ Complete Reference 2025</div>
+    <h1><span class="brand">Claude Code</span><br>Workflow Cheat Sheet</h1>
+    <p class="hero-sub">The agentic AI terminal assistant by Anthropic. <strong>Your entire codebase, understood.</strong> From install to multi-agent orchestration — everything you need on one page.<span class="blink"></span></p>
+  </header>
+
+  <div class="install-strip">
+    <span class="install-label">⚡ Quick Start</span>
+    <div class="install-divider"></div>
+    <div class="install-cmd"><span># Install globally</span> &nbsp; npm install -g @anthropic-ai/claude-code</div>
+    <div class="install-divider"></div>
+    <div class="install-cmd"><span># Launch REPL</span> &nbsp; claude</div>
+    <div class="install-divider"></div>
+    <div class="install-cmd"><span># Set API key</span> &nbsp; export ANTHROPIC_API_KEY=sk-ant-...</div>
+  </div>
+
+  <div class="grid">
+
+    <div class="section-title d1">
+      <div class="section-line"></div>
+      <span>01 — Core CLI Commands</span>
+      <div class="section-line"></div>
+    </div>
+
+    <div class="card col-4 d2">
+      <div class="card-accent-bar" style="background:linear-gradient(90deg,var(--accent),var(--accent2))"></div>
+      <div class="card-header"><div class="card-icon icon-orange">🚀</div><div class="card-title">Session Control</div></div>
+      <ul class="cmd-list">
+        <li class="cmd-item"><span class="cmd-code"><span class="cmd-prefix">$</span> claude</span><span class="cmd-desc">Launch interactive REPL</span></li>
+        <li class="cmd-item"><span class="cmd-code"><span class="cmd-flag">-p</span> <span class="cmd-arg">"query"</span></span><span class="cmd-desc">Non-interactive / SDK print mode</span></li>
+        <li class="cmd-item"><span class="cmd-code"><span class="cmd-flag">-c</span></span><span class="cmd-desc">Continue last session</span></li>
+        <li class="cmd-item"><span class="cmd-code"><span class="cmd-flag">-r</span> <span class="cmd-arg">abc123</span></span><span class="cmd-desc">Resume session by ID</span></li>
+        <li class="cmd-item"><span class="cmd-code"><span class="cmd-flag">--debug</span></span><span class="cmd-desc">Debug mode + hook details</span></li>
+        <li class="cmd-item"><span class="cmd-code"><span class="cmd-flag">--version</span></span><span class="cmd-desc">Check installed version</span></li>
+        <li class="cmd-item"><span class="cmd-code"><span class="cmd-flag">update</span></span><span class="cmd-desc">Update to latest release</span></li>
+        <li class="cmd-item"><span class="cmd-code"><span class="cmd-flag">-h</span></span><span class="cmd-desc">Help / all flags</span></li>
+      </ul>
+    </div>
+
+    <div class="card col-4 d3">
+      <div class="card-accent-bar" style="background:linear-gradient(90deg,var(--accent5),var(--accent4))"></div>
+      <div class="card-header"><div class="card-icon icon-purple">⚡</div><div class="card-title">Slash Commands (In REPL)</div></div>
+      <ul class="cmd-list">
+        <li class="cmd-item"><span class="cmd-code"><span class="cmd-slash">/help</span></span><span class="cmd-desc">Show all commands incl. custom</span></li>
+        <li class="cmd-item"><span class="cmd-code"><span class="cmd-slash">/clear</span></span><span class="cmd-desc">Reset conversation context ⭐</span></li>
+        <li class="cmd-item"><span class="cmd-code"><span class="cmd-slash">/compact</span></span><span class="cmd-desc">Summarize + compress context</span></li>
+        <li class="cmd-item"><span class="cmd-code"><span class="cmd-slash">/status</span></span><span class="cmd-desc">View context window usage</span></li>
+        <li class="cmd-item"><span class="cmd-code"><span class="cmd-slash">/cost</span></span><span class="cmd-desc">Session cost and duration</span></li>
+        <li class="cmd-item"><span class="cmd-code"><span class="cmd-slash">/doctor</span></span><span class="cmd-desc">Health-check installation</span></li>
+        <li class="cmd-item"><span class="cmd-code"><span class="cmd-slash">/init</span></span><span class="cmd-desc">Init project — creates CLAUDE.md</span></li>
+        <li class="cmd-item"><span class="cmd-code"><span class="cmd-slash">/mcp</span></span><span class="cmd-desc">Access MCP integrations</span></li>
+        <li class="cmd-item"><span class="cmd-code"><span class="cmd-slash">/model</span> <span class="cmd-arg">opus</span></span><span class="cmd-desc">Switch model mid-session</span></li>
+      </ul>
+    </div>
+
+    <div class="card col-4 d4">
+      <div class="card-accent-bar" style="background:linear-gradient(90deg,var(--accent3),var(--accent4))"></div>
+      <div class="card-header"><div class="card-icon icon-green">⌨️</div><div class="card-title">Keyboard Shortcuts</div></div>
+      <div class="shortcut-grid">
+        <div class="sc-item"><span class="sc-key">Ctrl+C</span><span class="sc-desc">Interrupt operation</span></div>
+        <div class="sc-item"><span class="sc-key">Ctrl+D</span><span class="sc-desc">Exit CLI</span></div>
+        <div class="sc-item"><span class="sc-key">Esc Esc</span><span class="sc-desc">Cancel current input</span></div>
+        <div class="sc-item"><span class="sc-key">Ctrl+L</span><span class="sc-desc">Clear screen</span></div>
+        <div class="sc-item"><span class="sc-key">Ctrl+U</span><span class="sc-desc">Clear current line</span></div>
+        <div class="sc-item"><span class="sc-key">Ctrl+R</span><span class="sc-desc">Reverse history</span></div>
+        <div class="sc-item"><span class="sc-key">Shift+Tab×2</span><span class="sc-desc">Plan Mode 🧠</span></div>
+        <div class="sc-item"><span class="sc-key">Esc+Esc</span><span class="sc-desc">Rewind file edits</span></div>
+        <div class="sc-item"><span class="sc-key">!</span><span class="sc-desc">Shell bypass mode</span></div>
+        <div class="sc-item"><span class="sc-key">Tab</span><span class="sc-desc">Accept suggestion</span></div>
+      </div>
+    </div>
+
+    <div class="section-title d1">
+      <div class="section-line"></div>
+      <span>02 — Daily Dev Workflow</span>
+      <div class="section-line"></div>
+    </div>
+
+    <div class="card col-6 d2">
+      <div class="card-accent-bar" style="background:linear-gradient(90deg,var(--accent2),var(--accent3))"></div>
+      <div class="card-header"><div class="card-icon icon-yellow">🔄</div><div class="card-title">Standard Session Flow</div></div>
+      <div class="flow-steps">
+        <div class="flow-step"><div class="flow-num">1</div><div class="flow-content"><div class="flow-title">Start &amp; Initialise</div><div class="flow-sub">claude → /init → check CLAUDE.md</div></div></div>
+        <div class="flow-step"><div class="flow-num">2</div><div class="flow-content"><div class="flow-title">Plan Complex Tasks</div><div class="flow-sub">Shift+Tab × 2 → Plan Mode → review plan</div></div></div>
+        <div class="flow-step"><div class="flow-num">3</div><div class="flow-content"><div class="flow-title">TDD Execute &amp; Iterate</div><div class="flow-sub">"write tests first" → implement → verify</div></div></div>
+        <div class="flow-step"><div class="flow-num">4</div><div class="flow-content"><div class="flow-title">Monitor Context Window</div><div class="flow-sub">/status → /compact at 70% → /clear at 90%+</div></div></div>
+        <div class="flow-step"><div class="flow-num">5</div><div class="flow-content"><div class="flow-title">Commit &amp; Review</div><div class="flow-sub">"commit changes" → git push → /clear</div></div></div>
+        <div class="flow-step"><div class="flow-num">6</div><div class="flow-content"><div class="flow-title">Next Task — Fresh Context</div><div class="flow-sub">/clear → new context → repeat ✓</div></div></div>
+      </div>
+    </div>
+
+    <div class="card col-6 d3">
+      <div class="card-accent-bar" style="background:linear-gradient(90deg,var(--accent3),#22d3ee)"></div>
+      <div class="card-header"><div class="card-icon icon-cyan">📊</div><div class="card-title">Context Window Management</div></div>
+      <div class="meter-rows">
+        <div class="meter-row">
+          <div class="meter-label"><span class="ml">🟢 0–50% — Work freely</span><span class="mr">/status</span></div>
+          <div class="meter-bar"><div class="meter-fill fill-green" style="width:50%;animation-delay:0.3s"></div></div>
+        </div>
+        <div class="meter-row">
+          <div class="meter-label"><span class="ml">🟡 50–70% — Stay attentive</span><span class="mr">monitor</span></div>
+          <div class="meter-bar"><div class="meter-fill fill-yellow" style="width:70%;animation-delay:0.4s"></div></div>
+        </div>
+        <div class="meter-row">
+          <div class="meter-label"><span class="ml">🟠 70–90% — Run /compact</span><span class="mr">/compact</span></div>
+          <div class="meter-bar"><div class="meter-fill fill-orange" style="width:90%;animation-delay:0.5s"></div></div>
+        </div>
+        <div class="meter-row">
+          <div class="meter-label"><span class="ml">🔴 90%+ — /clear mandatory</span><span class="mr">/clear !</span></div>
+          <div class="meter-bar"><div class="meter-fill fill-red" style="width:100%;animation-delay:0.6s"></div></div>
+        </div>
+      </div>
+      <div style="margin-top:16px;font-size:0.7rem;color:var(--muted);line-height:1.6;padding:12px;background:var(--code-bg);border-radius:8px;border:1px solid var(--border);">
+        <span style="color:var(--accent)">⚠️</span> At 85%+ context, hallucinations increase. At 90%+, responses become erratic. <span style="color:var(--accent3)">Compact early, clear often.</span>
+      </div>
+      <div class="stat-row">
+        <div class="stat-item"><div class="big-stat">~200K</div><div class="stat-label">Token Context Window</div></div>
+        <div class="stat-item"><div class="big-stat" style="font-size:2rem">Sonnet</div><div class="stat-label">Default Model</div></div>
+      </div>
+    </div>
+
+    <div class="section-title d1">
+      <div class="section-line"></div>
+      <span>03 — Coding Tasks &amp; Piping</span>
+      <div class="section-line"></div>
+    </div>
+
+    <div class="card col-4 d2">
+      <div class="card-accent-bar" style="background:linear-gradient(90deg,var(--accent4),var(--accent5))"></div>
+      <div class="card-header"><div class="card-icon icon-blue">💬</div><div class="card-title">Natural Language Patterns</div></div>
+      <ul class="cmd-list">
+        <li class="cmd-item"><span class="cmd-code" style="color:var(--accent2)">"explain how foo.py works"</span><span class="cmd-desc">Understand any codebase</span></li>
+        <li class="cmd-item"><span class="cmd-code" style="color:var(--accent2)">"write tests before impl"</span><span class="cmd-desc">TDD — gold standard ⭐</span></li>
+        <li class="cmd-item"><span class="cmd-code" style="color:var(--accent2)">"update bar.ts async/await"</span><span class="cmd-desc">Refactor existing files</span></li>
+        <li class="cmd-item"><span class="cmd-code" style="color:var(--accent2)">"fix build errors"</span><span class="cmd-desc">Debug and fix issues</span></li>
+        <li class="cmd-item"><span class="cmd-code" style="color:var(--accent2)">"review git changes"</span><span class="cmd-desc">Pre-commit code review</span></li>
+        <li class="cmd-item"><span class="cmd-code" style="color:var(--accent2)">"create README"</span><span class="cmd-desc">Auto-generate docs</span></li>
+        <li class="cmd-item"><span class="cmd-code" style="color:var(--accent2)">"analyze test coverage"</span><span class="cmd-desc">Coverage deep-dive</span></li>
+        <li class="cmd-item"><span class="cmd-code" style="color:var(--accent2)">"why is this slow?"</span><span class="cmd-desc">Perf profiling</span></li>
+      </ul>
+    </div>
+
+    <div class="card col-4 d3">
+      <div class="card-accent-bar" style="background:linear-gradient(90deg,#22d3ee,var(--accent4))"></div>
+      <div class="card-header"><div class="card-icon icon-cyan">🔗</div><div class="card-title">Piping &amp; Non-Interactive</div></div>
+      <div class="pipe-block">
+        <div class="pipe-label">Git log analysis</div>
+        <div class="pipe-code"><span class="p-cmd">git log --oneline</span> <span class="p-pipe">|</span> claude <span class="p-flag">-p</span> <span class="p-arg">"summarize"</span></div>
+      </div>
+      <div class="pipe-block">
+        <div class="pipe-label">Error root cause</div>
+        <div class="pipe-code"><span class="p-cmd">cat error.log</span> <span class="p-pipe">|</span> claude <span class="p-flag">-p</span> <span class="p-arg">"root cause?"</span></div>
+      </div>
+      <div class="pipe-block">
+        <div class="pipe-label">JSON output for scripts</div>
+        <div class="pipe-code">claude <span class="p-flag">-p</span> <span class="p-arg">"analyse"</span> <span class="p-flag">--output-format</span> json</div>
+      </div>
+      <div class="pipe-block">
+        <div class="pipe-label">Stream JSON realtime</div>
+        <div class="pipe-code">claude <span class="p-flag">-p</span> <span class="p-arg">"task"</span> <span class="p-flag">--output-format</span> stream-json</div>
+      </div>
+      <div class="pipe-block">
+        <div class="pipe-label">Single-turn quick query</div>
+        <div class="pipe-code">claude <span class="p-flag">-p --max-turns 1</span> <span class="p-arg">"query"</span></div>
+      </div>
+    </div>
+
+    <div class="card col-4 d4">
+      <div class="card-accent-bar" style="background:linear-gradient(90deg,var(--accent5),#f472b6)"></div>
+      <div class="card-header"><div class="card-icon icon-pink">🖥️</div><div class="card-title">IDE &amp; Model Switching</div></div>
+      <ul class="cmd-list">
+        <li class="cmd-item"><span class="cmd-code"><span class="cmd-slash">/ide</span></span><span class="cmd-desc">Manage IDE integrations</span></li>
+        <li class="cmd-item"><span class="cmd-code"><span class="cmd-flag">--vscode</span></span><span class="cmd-desc">Open in VS Code directly</span></li>
+        <li class="cmd-item"><span class="cmd-code"><span class="cmd-slash">/model opus</span></span><span class="cmd-desc">Switch to deep reasoning 🧠</span></li>
+        <li class="cmd-item"><span class="cmd-code"><span class="cmd-slash">/model sonnet</span></span><span class="cmd-desc">Switch back (speed + cost)</span></li>
+        <li class="cmd-item"><span class="cmd-code" style="font-size:0.67rem">OpusPlan workflow</span><span class="cmd-desc">Opus plans → Sonnet executes</span></li>
+      </ul>
+      <div class="tip-box">
+        <span class="tip-icon">💡</span>
+        <div class="tip-text"><strong>Pro tip:</strong> Use <code style="color:var(--accent4)">Shift+Tab×2</code> before complex multi-file features. Let Claude fully think and plan before touching code.</div>
+      </div>
+    </div>
+
+    <div class="section-title d1">
+      <div class="section-line"></div>
+      <span>04 — Memory, Config &amp; File Structure</span>
+      <div class="section-line"></div>
+    </div>
+
+    <div class="card col-4 d2">
+      <div class="card-accent-bar" style="background:linear-gradient(90deg,var(--accent4),var(--accent3))"></div>
+      <div class="card-header"><div class="card-icon icon-blue">📁</div><div class="card-title">.claude/ Project Structure</div></div>
+      <div class="tree">
+        .claude/<br>
+        ├── <span class="t-imp">CLAUDE.md</span> &nbsp;<span class="t-note"># project memory ⭐</span><br>
+        ├── <span class="t-file">settings.json</span> &nbsp;<span class="t-note"># hooks (committed)</span><br>
+        ├── <span class="t-file">settings.local.json</span> &nbsp;<span class="t-note"># perms (gitignore)</span><br>
+        ├── <span class="t-dir">agents/</span> &nbsp;<span class="t-note"># sub-agents</span><br>
+        ├── <span class="t-dir">commands/</span> &nbsp;<span class="t-note"># slash commands</span><br>
+        ├── <span class="t-dir">hooks/</span> &nbsp;<span class="t-note"># event scripts</span><br>
+        ├── <span class="t-dir">rules/</span> &nbsp;<span class="t-note"># auto-loaded rules</span><br>
+        └── <span class="t-dir">skills/</span> &nbsp;<span class="t-note"># knowledge modules</span><br><br>
+        ~/.claude/ &nbsp;<span class="t-note"># global settings</span><br>
+        ├── <span class="t-imp">CLAUDE.md</span> &nbsp;<span class="t-note"># applies to all projects</span><br>
+        ├── <span class="t-dir">agents/</span> &nbsp;<span class="t-note"># personal agents</span><br>
+        └── <span class="t-file">settings.json</span>
+      </div>
+    </div>
+
+    <div class="card col-4 d3">
+      <div class="card-accent-bar" style="background:linear-gradient(90deg,var(--accent),var(--accent2))"></div>
+      <div class="card-header"><div class="card-icon icon-orange">📝</div><div class="card-title">CLAUDE.md — Project Memory</div></div>
+      <p style="font-size:0.72rem;color:var(--muted);margin-bottom:12px;line-height:1.6;">Auto-loaded by Claude every session. Define your project rules, conventions, and context here — so you never repeat yourself.</p>
+      <ul class="cmd-list">
+        <li class="cmd-item"><span class="cmd-code" style="color:var(--accent2)">## Tech Stack</span><span class="cmd-desc">Languages, frameworks, tools</span></li>
+        <li class="cmd-item"><span class="cmd-code" style="color:var(--accent2)">## Conventions</span><span class="cmd-desc">Code style, naming rules</span></li>
+        <li class="cmd-item"><span class="cmd-code" style="color:var(--accent2)">## Architecture</span><span class="cmd-desc">Folder structure overview</span></li>
+        <li class="cmd-item"><span class="cmd-code" style="color:var(--accent2)">## Test Setup</span><span class="cmd-desc">Test runner, coverage tools</span></li>
+        <li class="cmd-item"><span class="cmd-code" style="color:var(--accent2)">## Do Not Touch</span><span class="cmd-desc">Protected files / patterns</span></li>
+      </ul>
+      <div class="tip-box">
+        <span class="tip-icon">🔑</span>
+        <div class="tip-text"><strong>Golden rule:</strong> More context in CLAUDE.md = fewer tokens wasted re-explaining your stack every session.</div>
+      </div>
+    </div>
+
+    <div class="card col-4 d4">
+      <div class="card-accent-bar" style="background:linear-gradient(90deg,var(--accent5),var(--accent))"></div>
+      <div class="card-header"><div class="card-icon icon-purple">🤖</div><div class="card-title">Custom Commands &amp; Agents</div></div>
+      <p style="font-size:0.72rem;color:var(--muted);margin-bottom:12px;line-height:1.6;">Create reusable prompts as <code style="color:var(--accent4)">.md</code> files in <code style="color:var(--accent3)">.claude/commands/</code></p>
+      <div class="pipe-block">
+        <div class="pipe-label">Agent frontmatter</div>
+        <div class="pipe-code" style="line-height:1.8">
+          --- name: code-reviewer<br>
+          description: Use after writing code<br>
+          tools: Read, Grep, Glob, Bash<br>
+          model: inherit ---
+        </div>
+      </div>
+      <ul class="cmd-list" style="margin-top:10px;">
+        <li class="cmd-item"><span class="cmd-code"><span class="cmd-slash">/agents</span></span><span class="cmd-desc">Create sub-agents in REPL</span></li>
+        <li class="cmd-item"><span class="cmd-code" style="font-size:0.67rem">Priority</span><span class="cmd-desc">.claude/agents → ~/.claude/agents</span></li>
+        <li class="cmd-item"><span class="cmd-code" style="font-size:0.67rem">Use cases</span><span class="cmd-desc">lint, review, test, migrate, docs</span></li>
+      </ul>
+    </div>
+
+    <div class="section-title d1">
+      <div class="section-line"></div>
+      <span>05 — MCP, Multi-Agent &amp; Safety</span>
+      <div class="section-line"></div>
+    </div>
+
+    <div class="card col-4 d2">
+      <div class="card-accent-bar" style="background:linear-gradient(90deg,#22d3ee,var(--accent5))"></div>
+      <div class="card-header"><div class="card-icon icon-cyan">🔌</div><div class="card-title">MCP Server Integrations</div></div>
+      <div class="mcp-item"><span class="mcp-name">filesystem</span><div style="text-align:right"><div class="mcp-desc">Read/write any file</div><span class="tag tag-core">Core</span></div></div>
+      <div class="mcp-item"><span class="mcp-name">github</span><div style="text-align:right"><div class="mcp-desc">PRs, issues, repos</div><span class="tag tag-core">Core</span></div></div>
+      <div class="mcp-item"><span class="mcp-name">postgres / sqlite</span><div style="text-align:right"><div class="mcp-desc">Live DB queries</div><span class="tag tag-new">New</span></div></div>
+      <div class="mcp-item"><span class="mcp-name">puppeteer</span><div style="text-align:right"><div class="mcp-desc">Browser automation</div><span class="tag tag-new">New</span></div></div>
+      <div class="mcp-item"><span class="mcp-name">serena</span><div style="text-align:right"><div class="mcp-desc">Codebase indexing</div><span class="tag tag-new">New</span></div></div>
+      <ul class="cmd-list" style="margin-top:10px;">
+        <li class="cmd-item"><span class="cmd-code"><span class="cmd-flag">--mcp</span></span><span class="cmd-desc">MCP server management</span></li>
+        <li class="cmd-item"><span class="cmd-code"><span class="cmd-slash">/mcp</span></span><span class="cmd-desc">Access MCP inside session</span></li>
+      </ul>
+    </div>
+
+    <div class="card col-4 d3">
+      <div class="card-accent-bar" style="background:linear-gradient(90deg,var(--accent3),var(--accent2))"></div>
+      <div class="card-header"><div class="card-icon icon-green">🌐</div><div class="card-title">Multi-Agent &amp; Git Worktrees</div></div>
+      <ul class="cmd-list">
+        <li class="cmd-item"><span class="cmd-code" style="color:var(--accent4);font-size:0.7rem">git worktree add</span><span class="cmd-desc">Parallel agent workspaces</span></li>
+        <li class="cmd-item"><span class="cmd-code" style="font-size:0.67rem">Isolated context</span><span class="cmd-desc">Each agent has its own context</span></li>
+        <li class="cmd-item"><span class="cmd-code" style="font-size:0.67rem">Tool control</span><span class="cmd-desc">Grant specific tools per agent</span></li>
+        <li class="cmd-item"><span class="cmd-code" style="font-size:0.67rem">Auto-delegate</span><span class="cmd-desc">Claude routes to best agent</span></li>
+      </ul>
+      <div class="pipe-block" style="margin-top:10px;">
+        <div class="pipe-label">Worktree parallel workflow</div>
+        <div class="pipe-code" style="line-height:1.8;font-size:0.68rem">
+          <span class="p-cmd">git worktree add</span> ../app-review -b review/fix<br>
+          <span class="p-cmd">cd</span> ../app-review<br>
+          <span class="p-cmd">claude</span> <span class="p-arg">"add docs + clean code style"</span><br>
+          <span class="p-cmd">git merge</span> review/fix
+        </div>
+      </div>
+    </div>
+
+    <div class="card col-4 d4">
+      <div class="card-accent-bar" style="background:linear-gradient(90deg,#f87171,var(--accent))"></div>
+      <div class="card-header"><div class="card-icon icon-pink">🛡️</div><div class="card-title">Safety &amp; Checkpointing</div></div>
+      <ul class="cmd-list">
+        <li class="cmd-item"><span class="cmd-code"><span class="cmd-flag">Esc+Esc</span></span><span class="cmd-desc">Rewind menu — restore file state</span></li>
+        <li class="cmd-item"><span class="cmd-code" style="color:#f87171;font-size:0.68rem">auto-checkpoints</span><span class="cmd-desc">All file edits tracked &amp; rewindable</span></li>
+        <li class="cmd-item"><span class="cmd-code" style="color:var(--accent);font-size:0.68rem">settings.local.json</span><span class="cmd-desc">Permissions — never commit!</span></li>
+        <li class="cmd-item"><span class="cmd-code" style="font-size:0.68rem">MCP audit</span><span class="cmd-desc">Vet MCP servers before use ⚠️</span></li>
+      </ul>
+      <div style="margin-top:12px;padding:12px;background:rgba(248,113,113,0.06);border:1px solid rgba(248,113,113,0.2);border-radius:8px;">
+        <div style="font-size:0.68rem;color:#f87171;font-weight:700;margin-bottom:6px;">⚠️ Security Notes</div>
+        <div style="font-size:0.68rem;color:var(--muted);line-height:1.6;">
+          • MCP servers can read/write your full codebase<br>
+          • Always audit MCP server code before connecting<br>
+          • Use community-vetted MCP safe lists<br>
+          • 655 malicious skills found in supply chain (2025)
+        </div>
+      </div>
+    </div>
+
+    <div class="section-title d1">
+      <div class="section-line"></div>
+      <span>06 — At a Glance + Power Tips</span>
+      <div class="section-line"></div>
+    </div>
+
+    <div class="card col-12 d2">
+      <div class="card-accent-bar" style="background:linear-gradient(90deg,var(--accent),var(--accent4),var(--accent3),var(--accent5))"></div>
+      <div class="card-header"><div class="card-icon icon-orange">⚡</div><div class="card-title">Everything at a Glance</div></div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;">
+        <div>
+          <div style="font-size:0.62rem;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--accent);margin-bottom:8px;">🚀 Install</div>
+          <div class="pill-grid"><span class="pill pill-o"><span class="pill-key">npm i -g @anthropic-ai/claude-code</span></span></div>
+        </div>
+        <div>
+          <div style="font-size:0.62rem;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--accent3);margin-bottom:8px;">📡 Launch</div>
+          <div class="pill-grid">
+            <span class="pill pill-g"><span class="pill-key">claude</span> REPL</span>
+            <span class="pill pill-g"><span class="pill-key">claude -p</span> SDK</span>
+            <span class="pill pill-g"><span class="pill-key">claude -c</span> Resume</span>
+          </div>
+        </div>
+        <div>
+          <div style="font-size:0.62rem;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--accent4);margin-bottom:8px;">⌨️ In Session</div>
+          <div class="pill-grid">
+            <span class="pill pill-b"><span class="pill-key">/clear</span></span>
+            <span class="pill pill-b"><span class="pill-key">/compact</span></span>
+            <span class="pill pill-b"><span class="pill-key">/status</span></span>
+            <span class="pill pill-b"><span class="pill-key">/doctor</span></span>
+            <span class="pill pill-b"><span class="pill-key">/init</span></span>
+            <span class="pill pill-b"><span class="pill-key">/cost</span></span>
+          </div>
+        </div>
+        <div>
+          <div style="font-size:0.62rem;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--accent5);margin-bottom:8px;">🧠 Plan Mode</div>
+          <div class="pill-grid">
+            <span class="pill pill-p"><span class="pill-key">Shift+Tab×2</span></span>
+            <span class="pill pill-p"><span class="pill-key">/model opus</span></span>
+            <span class="pill pill-p"><span class="pill-key">/model sonnet</span></span>
+          </div>
+        </div>
+        <div>
+          <div style="font-size:0.62rem;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--accent2);margin-bottom:8px;">🔒 Safety</div>
+          <div class="pill-grid">
+            <span class="pill pill-y"><span class="pill-key">Esc+Esc</span> Rewind</span>
+            <span class="pill pill-y"><span class="pill-key">Ctrl+C</span> Stop</span>
+            <span class="pill pill-y"><span class="pill-key">--debug</span></span>
+          </div>
+        </div>
+        <div>
+          <div style="font-size:0.62rem;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--accent3);margin-bottom:8px;">📊 Output</div>
+          <div class="pill-grid">
+            <span class="pill pill-g"><span class="pill-key">--output-format json</span></span>
+            <span class="pill pill-g"><span class="pill-key">stream-json</span></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card col-6 d3" style="background:linear-gradient(135deg,#0f1117,#161920);">
+      <div class="card-accent-bar" style="background:linear-gradient(90deg,var(--accent3),var(--accent4))"></div>
+      <div class="card-header"><div class="card-icon icon-green">🏆</div><div class="card-title">Power User Tips for AI/ML Engineers</div></div>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <div style="display:flex;gap:12px;padding:10px 12px;background:var(--code-bg);border-radius:8px;border:1px solid var(--border);">
+          <span style="font-size:18px">🔬</span>
+          <div>
+            <div style="font-size:0.73rem;font-weight:700;color:var(--accent3);margin-bottom:2px;">TDD-First Workflow</div>
+            <div style="font-size:0.68rem;color:var(--muted);line-height:1.5;">Always say "write tests first" before implementing. Claude knows what done looks like before a single line of code is written.</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:12px;padding:10px 12px;background:var(--code-bg);border-radius:8px;border:1px solid var(--border);">
+          <span style="font-size:18px">🧬</span>
+          <div>
+            <div style="font-size:0.73rem;font-weight:700;color:var(--accent4);margin-bottom:2px;">ML Pipeline Debugging</div>
+            <div style="font-size:0.68rem;color:var(--muted);line-height:1.5;">Pipe GPU metrics, training logs, stack traces: <code style="color:var(--accent2)">cat train.log | claude -p "root cause?"</code></div>
+          </div>
+        </div>
+        <div style="display:flex;gap:12px;padding:10px 12px;background:var(--code-bg);border-radius:8px;border:1px solid var(--border);">
+          <span style="font-size:18px">🤝</span>
+          <div>
+            <div style="font-size:0.73rem;font-weight:700;color:var(--accent5);margin-bottom:2px;">Multi-Agent for GenAI Projects</div>
+            <div style="font-size:0.68rem;color:var(--muted);line-height:1.5;">Spawn specialized agents: one for prompt engineering, one for evals, one for deployment. True parallelism at last.</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:12px;padding:10px 12px;background:var(--code-bg);border-radius:8px;border:1px solid var(--border);">
+          <span style="font-size:18px">📋</span>
+          <div>
+            <div style="font-size:0.73rem;font-weight:700;color:var(--accent2);margin-bottom:2px;">CLAUDE.md = Persistent AI Memory</div>
+            <div style="font-size:0.68rem;color:var(--muted);line-height:1.5;">Document your ML stack, model configs, env vars, dataset paths. Claude always has context — no re-explaining ever.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card col-6 d4" style="background:linear-gradient(135deg,#0f1117,#161920);">
+      <div class="card-accent-bar" style="background:linear-gradient(90deg,var(--accent),var(--accent5))"></div>
+      <div class="card-header"><div class="card-icon icon-orange">📚</div><div class="card-title">Resources &amp; Next Steps</div></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <div style="padding:14px;background:var(--code-bg);border-radius:10px;border:1px solid var(--border);">
+          <div style="font-size:0.65rem;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent);margin-bottom:8px;">📖 Official Docs</div>
+          <div style="font-size:0.68rem;color:var(--accent4);line-height:1.8;">docs.anthropic.com<br>/en/docs/claude-code</div>
+        </div>
+        <div style="padding:14px;background:var(--code-bg);border-radius:10px;border:1px solid var(--border);">
+          <div style="font-size:0.65rem;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent3);margin-bottom:8px;">📦 npm Package</div>
+          <div style="font-size:0.68rem;color:var(--accent4);line-height:1.8;">npmjs.com/package/<br>@anthropic-ai/claude-code</div>
+        </div>
+        <div style="padding:14px;background:var(--code-bg);border-radius:10px;border:1px solid var(--border);">
+          <div style="font-size:0.65rem;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent5);margin-bottom:8px;">🌟 Awesome List</div>
+          <div style="font-size:0.68rem;color:var(--accent4);line-height:1.8;">github: hesreallyhim/<br>awesome-claude-code</div>
+        </div>
+        <div style="padding:14px;background:var(--code-bg);border-radius:10px;border:1px solid var(--border);">
+          <div style="font-size:0.65rem;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent2);margin-bottom:8px;">📒 Ultimate Guide</div>
+          <div style="font-size:0.68rem;color:var(--accent4);line-height:1.8;">github: FlorianBruniaux/<br>claude-code-ultimate-guide</div>
+        </div>
+      </div>
+      <div style="margin-top:14px;padding:12px 16px;background:linear-gradient(135deg,rgba(232,99,42,0.08),rgba(245,166,35,0.06));border:1px solid rgba(232,99,42,0.2);border-radius:10px;font-size:0.7rem;color:var(--muted);line-height:1.6;">
+        <span style="color:var(--accent);font-weight:700;">Subscriptions:</span> Claude Pro or Max for consistent usage. Or Anthropic API tokens for pay-per-use. <span style="color:var(--accent3)">For AI/ML at scale → API tokens recommended.</span>
+      </div>
+    </div>
+
+  </div>
+
+  <footer class="footer">
+    <strong>Claude Code</strong> by Anthropic &nbsp;·&nbsp;
+    <code style="font-family:'JetBrains Mono',monospace;font-size:0.7rem;color:var(--accent3)">npm install -g @anthropic-ai/claude-code</code> &nbsp;·&nbsp;
+    Reference valid as of <strong>2025</strong> &nbsp;·&nbsp;
+    <span style="color:var(--accent3)">Share freely — tag your team ✦</span>
+  </footer>
+
+</div>
+</body>
+</html>
